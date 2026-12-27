@@ -327,6 +327,86 @@
     body{padding-top:34px}
     .card{padding:20px}
   }
+
+  /* ── Tablet: two-column remote ── */
+  @media (min-width:680px) and (max-width:979px){
+    .wrap{max-width:700px}
+    #remote{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #remote .card{margin-bottom:0}
+    #remote > section:nth-child(1){grid-column:1/-1}              /* power/system */
+    #remote > section:nth-child(2){display:flex;align-items:center;justify-content:center} /* d-pad */
+    #remote > section:nth-child(4){grid-column:1/-1}              /* media */
+    #remote > section:nth-child(5){grid-column:1/-1}              /* apps */
+    #remote > section:nth-child(6){grid-column:1/-1}              /* colour */
+    .apps-grid{grid-template-columns:repeat(8,1fr)}
+    .dpad{width:250px}
+  }
+
+  /* ── Desktop: wide dashboard layout, D-pad in the centre ── */
+  @media (min-width:980px){
+    body{padding:40px 32px 44px}
+    .wrap{max-width:1120px}
+    header{padding-bottom:20px}
+    header h1{font-size:1.45rem}
+    header .sub{font-size:.82rem}
+    .logo{width:52px;height:52px;border-radius:16px}
+    .logo svg{width:28px;height:28px}
+    .status-pill{font-size:.8rem;padding:9px 16px}
+    .card{padding:22px;border-radius:26px}
+    .card-title{font-size:.72rem;margin-bottom:14px}
+
+    /* connect form does not stretch across the whole screen */
+    #connect-form .connect-row,#connect-form .hint,#discover-list{max-width:620px}
+    #tv-ip{padding:15px 16px}
+    .btn-primary,.btn-ghost{padding:15px 24px}
+
+    #remote{
+      display:grid;gap:16px;align-items:stretch;
+      grid-template-columns:1fr 1.08fr 1fr;
+      grid-template-areas:
+        "system dpad rockers"
+        "media  dpad rockers"
+        "apps   apps colour";
+    }
+    #remote .card{margin-bottom:0}
+    #remote > section:nth-child(1){grid-area:system}
+    #remote > section:nth-child(2){grid-area:dpad;display:flex;align-items:center;justify-content:center}
+    #remote > section:nth-child(3){grid-area:rockers}
+    #remote > section:nth-child(4){grid-area:media}
+    #remote > section:nth-child(5){grid-area:apps}
+    #remote > section:nth-child(6){grid-area:colour}
+    #remote > section:nth-child(1),
+    #remote > section:nth-child(4),
+    #remote > section:nth-child(6){
+      display:flex;flex-direction:column;justify-content:center;
+    }
+
+    .dpad{width:308px}
+    .dpad .ok{width:98px;height:98px;font-size:1.05rem}
+    .dpad button svg{width:30px;height:30px}
+    .dpad-hint{font-size:.74rem}
+
+    .rbtn{min-height:70px;font-size:.74rem;border-radius:18px}
+    .rbtn svg{width:24px;height:24px}
+    .media-row .rbtn{min-height:64px}
+    .top-row,.media-row{gap:10px}
+
+    .rockers{gap:14px}
+    .rocker button{padding:17px 4px;font-size:.95rem}
+    .rocker .mid{padding:12px 4px;font-size:.8rem}
+    .vol-slider-row{margin-top:18px}
+    #vol-value{font-size:.9rem}
+
+    .apps-grid{grid-template-columns:repeat(8,1fr);gap:12px}
+    .app-btn{padding:18px 4px 14px;font-size:.76rem;border-radius:20px}
+    .app-btn .mark{width:46px;height:46px;border-radius:14px;font-size:1.2rem}
+
+    .colour-row{grid-template-columns:1fr 1fr;gap:10px}
+    .colour-btn{padding:16px 4px;font-size:.82rem;border-radius:16px}
+    .colour-btn .dot{width:14px;height:14px}
+
+    footer{font-size:.76rem;padding-top:18px}
+  }
 </style>
 </head>
 <body>
