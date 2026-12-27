@@ -407,6 +407,57 @@
 
     footer{font-size:.76rem;padding-top:18px}
   }
+
+  /* ── Desktop fit-to-screen: everything visible, no page scroll ── */
+  @media (min-width:980px) and (min-height:620px){
+    body{height:100dvh;overflow:hidden;padding:18px 28px 14px}
+    .wrap{height:100%;display:flex;flex-direction:column}
+    header{padding:2px 4px 12px;flex:none}
+    .logo{width:46px;height:46px}
+    header h1{font-size:1.3rem}
+
+    /* compact connect card: title + form on one line */
+    #connect-card{padding:14px 18px;margin-bottom:12px;flex:none}
+    #connect-form{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center}
+    #connect-form .card-title{margin-bottom:0;white-space:nowrap}
+    #connect-form .hint{display:none}
+    #discover-list{grid-column:2;margin-top:10px}
+    #discover-list:empty{margin-top:0}
+    #tv-ip{padding:12px 14px}
+    .btn-primary,.btn-ghost{padding:12px 22px}
+    #connected-bar .tv-ico{width:34px;height:34px}
+
+    /* remote grid fills the remaining height */
+    #remote{flex:1;min-height:0;gap:12px;grid-template-rows:1fr 1fr auto}
+    #remote .card{padding:14px 18px;min-height:0}
+    .card-title{margin-bottom:10px}
+
+    /* D-pad scales with screen height */
+    .dpad{width:min(300px,34vh)}
+    .dpad .ok{width:min(92px,11vh);height:min(92px,11vh)}
+    .dpad-hint{margin-top:8px}
+
+    .rbtn{min-height:clamp(52px,7.5vh,72px)}
+    .media-row .rbtn{min-height:clamp(48px,6.5vh,64px)}
+
+    /* rockers stretch to fill their card, no dead space */
+    #remote > section:nth-child(3){display:flex;flex-direction:column}
+    .rockers{flex:1;min-height:0}
+    .rocker{min-height:0}
+    .rocker button{flex:1;padding:8px 4px}
+    .rocker .lbl{flex:none}
+    .vol-slider-row{margin-top:12px;flex:none}
+    #inputs-list{flex:none}
+    #inputs-list:empty{margin-top:0 !important}
+
+    /* apps + colour row stays compact */
+    #remote > section:nth-child(5){display:flex;flex-direction:column;justify-content:center}
+    .app-btn{padding:10px 4px 8px}
+    .app-btn .mark{width:36px;height:36px;font-size:1rem}
+    .colour-btn{padding:13px 4px}
+
+    footer{flex:none;padding-top:10px;font-size:.72rem}
+  }
 </style>
 </head>
 <body>
