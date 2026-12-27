@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# LG TV pairing key (created locally on first pair, never commit)
+tv-key.json
+
+# Env / logs / OS files
+.env
+*.log
+.DS_Store
