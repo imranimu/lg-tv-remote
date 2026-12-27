@@ -1,428 +1,747 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LG TV Remote</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: #1a1a2e;
-      color: #eee;
-      min-height: 100vh;
-      padding: 16px;
-    }
-    h1 { text-align: center; font-size: 1.2rem; margin-bottom: 12px; color: #a78bfa; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b14">
+<title>LG TV Remote</title>
+<style>
+  :root{
+    --bg:#0b0b14;
+    --card:rgba(255,255,255,.055);
+    --card-border:rgba(255,255,255,.09);
+    --btn:rgba(255,255,255,.07);
+    --btn-hover:rgba(255,255,255,.12);
+    --btn-active:rgba(255,255,255,.18);
+    --text:#f4f4f8;
+    --muted:#9a9ab0;
+    --accent1:#7c3aed;
+    --accent2:#06b6d4;
+    --green:#22c55e;
+    --red:#ef4444;
+    --amber:#f59e0b;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+    touch-action:manipulation;
+    user-select:none;
+    -webkit-user-select:none;
+    overflow-x:hidden;
+  }
+  /* ambient glow */
+  body::before,body::after{
+    content:"";position:fixed;border-radius:50%;filter:blur(90px);z-index:0;pointer-events:none;
+  }
+  body::before{width:340px;height:340px;background:rgba(124,58,237,.35);top:-120px;left:-100px}
+  body::after{width:300px;height:300px;background:rgba(6,182,212,.25);bottom:-120px;right:-100px}
 
-    /* ── CONNECTION PANEL ── */
-    #connect-panel {
-      background: #16213e;
-      border: 1px solid #334;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    #connect-panel h2 { font-size: 0.9rem; color: #aaa; margin-bottom: 10px; }
-    .connect-row {
-      display: flex; gap: 8px; flex-wrap: wrap;
-    }
-    #tv-ip {
-      flex: 1;
-      min-width: 140px;
-      background: #0f3460;
-      border: 1px solid #334;
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: #fff;
-      font-size: 1rem;
-    }
-    button {
-      background: #6d28d9;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: background 0.15s;
-    }
-    button:hover { background: #7c3aed; }
-    button:active { background: #5b21b6; transform: scale(0.97); }
-    button:disabled { background: #333; cursor: not-allowed; }
+  .wrap{position:relative;z-index:1;max-width:430px;margin:0 auto}
 
-    #status-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.75rem;
-      font-weight: bold;
-      margin-left: 8px;
-    }
-    .badge-disconnected { background: #333; color: #aaa; }
-    .badge-connecting   { background: #92400e; color: #fde68a; }
-    .badge-connected    { background: #14532d; color: #86efac; }
-    .badge-error        { background: #7f1d1d; color: #fca5a5; }
+  /* ── Header ── */
+  header{
+    display:flex;align-items:center;gap:12px;
+    padding:6px 4px 16px;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(124,58,237,.45);
+  }
+  .logo svg{width:24px;height:24px;stroke:#fff}
+  header h1{font-size:1.15rem;font-weight:700;letter-spacing:.2px;line-height:1.15}
+  header .sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+  .status-pill{
+    margin-left:auto;flex:none;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 12px;border-radius:99px;
+    background:var(--card);border:1px solid var(--card-border);
+    font-size:.72rem;font-weight:600;color:var(--muted);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    transition:color .3s,border-color .3s;
+    max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .status-dot{width:8px;height:8px;border-radius:50%;background:#55556e;flex:none;transition:background .3s,box-shadow .3s}
+  .status-pill.connected{color:#86efac;border-color:rgba(34,197,94,.4)}
+  .status-pill.connected .status-dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .status-pill.connecting{color:#fcd34d;border-color:rgba(245,158,11,.4)}
+  .status-pill.connecting .status-dot{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse 1s infinite}
+  .status-pill.error{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+  .status-pill.error .status-dot{background:var(--red);box-shadow:0 0 10px var(--red)}
+  @keyframes pulse{50%{opacity:.35}}
 
-    #discover-list {
-      margin-top: 8px;
-      display: flex; flex-wrap: wrap; gap: 6px;
-    }
-    .device-chip {
-      background: #0f3460;
-      border: 1px solid #446;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .device-chip:hover { background: #1a4a8a; }
+  /* ── Cards ── */
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 12px 32px rgba(0,0,0,.35);
+  }
+  .card-title{
+    font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.6px;
+    color:var(--muted);margin-bottom:12px;
+  }
 
-    /* ── REMOTE ── */
-    #remote {
-      display: none;
-      max-width: 340px;
-      margin: 0 auto;
-    }
-    #remote.visible { display: block; }
+  /* ── Connect card ── */
+  #connect-card .hint{font-size:.78rem;color:var(--muted);line-height:1.45;margin-top:10px}
+  .connect-row{display:flex;gap:8px}
+  #tv-ip{
+    flex:1;min-width:0;
+    background:rgba(0,0,0,.35);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:13px 14px;
+    color:var(--text);font-size:1rem;outline:none;
+    user-select:text;-webkit-user-select:text;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  #tv-ip:focus{border-color:var(--accent1);box-shadow:0 0 0 3px rgba(124,58,237,.3)}
+  #tv-ip::placeholder{color:#5c5c74}
+  .btn-primary{
+    border:none;cursor:pointer;flex:none;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    color:#fff;font-weight:700;font-size:.92rem;
+    padding:13px 20px;border-radius:14px;
+    box-shadow:0 8px 20px rgba(124,58,237,.4);
+    transition:transform .12s,opacity .2s;
+  }
+  .btn-primary:active{transform:scale(.96)}
+  .btn-primary:disabled{opacity:.55;cursor:wait}
+  .btn-ghost{
+    border:1px solid var(--card-border);cursor:pointer;flex:none;
+    background:var(--btn);color:var(--text);font-weight:600;font-size:.92rem;
+    padding:13px 16px;border-radius:14px;
+    transition:background .15s,transform .12s;
+  }
+  .btn-ghost:hover{background:var(--btn-hover)}
+  .btn-ghost:active{transform:scale(.96)}
+  #discover-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  #discover-list:empty{margin-top:0}
+  .device-chip{
+    display:inline-flex;align-items:center;gap:7px;
+    background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.35);
+    color:#a5f3fc;border-radius:99px;padding:8px 14px;
+    font-size:.82rem;font-weight:600;cursor:pointer;
+    transition:background .15s,transform .12s;
+  }
+  .device-chip:active{transform:scale(.95)}
+  .scan-note{font-size:.8rem;color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+  .spinner{
+    width:14px;height:14px;border-radius:50%;flex:none;
+    border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent2);
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
 
-    .section {
-      background: #16213e;
-      border: 1px solid #334;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #666;
-      margin-bottom: 10px;
-    }
+  /* connected bar (replaces connect form) */
+  #connected-bar{display:none;align-items:center;gap:10px}
+  body.is-connected #connected-bar{display:flex}
+  body.is-connected #connect-form{display:none}
+  #connected-bar .tv-ico{
+    width:38px;height:38px;border-radius:12px;flex:none;
+    background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #connected-bar .tv-ico svg{width:20px;height:20px;stroke:#86efac}
+  #connected-bar .who{flex:1;min-width:0}
+  #connected-bar .who b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #connected-bar .who span{font-size:.74rem;color:var(--muted)}
+  .btn-disconnect{
+    border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.1);
+    color:#fca5a5;font-weight:600;font-size:.82rem;
+    padding:9px 14px;border-radius:12px;cursor:pointer;flex:none;
+    transition:background .15s,transform .12s;
+  }
+  .btn-disconnect:active{transform:scale(.95)}
 
-    /* Button grid helpers */
-    .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
-    .row:last-child { margin-bottom: 0; }
-    .btn-wide { flex: 1; }
+  /* ── Remote (dimmed until connected) ── */
+  #remote{transition:opacity .35s,filter .35s}
+  body:not(.is-connected) #remote{opacity:.38;filter:saturate(.4);pointer-events:none}
 
-    /* D-Pad */
-    .dpad {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      grid-template-rows: 1fr 1fr 1fr;
-      gap: 4px;
-      width: 180px;
-      margin: 0 auto;
-    }
-    .dpad button { padding: 12px 0; font-size: 1.1rem; }
-    .dpad-center { background: #1e1b4b !important; font-size: 0.8rem !important; }
+  /* generic remote buttons */
+  .rbtn{
+    border:1px solid var(--card-border);
+    background:var(--btn);color:var(--text);
+    border-radius:16px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    font-size:.68rem;font-weight:600;color:var(--muted);
+    padding:12px 4px;min-height:58px;
+    transition:background .15s,transform .1s,color .15s;
+  }
+  .rbtn svg{width:21px;height:21px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rbtn:hover{background:var(--btn-hover)}
+  .rbtn:active{background:var(--btn-active);transform:scale(.94);color:var(--text)}
+  .rbtn:focus-visible,.btn-primary:focus-visible,.btn-ghost:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 
-    /* Volume / Channel */
-    .vc-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .vc-col { display: flex; flex-direction: column; gap: 6px; align-items: center; }
-    .vc-col span { font-size: 0.7rem; color: #888; }
-    .vc-col button { width: 100%; padding: 10px; font-size: 1rem; }
+  .top-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .rbtn.power{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4)}
+  .rbtn.power svg{stroke:#fca5a5}
+  .rbtn.power:active{background:rgba(239,68,68,.3)}
 
-    /* Apps */
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .app-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 8px 4px;
-      font-size: 0.65rem;
-      background: #0f3460;
-      border-radius: 8px;
-    }
-    .app-btn .icon { font-size: 1.4rem; }
+  /* ── D-Pad ── */
+  .dpad-wrap{display:flex;flex-direction:column;align-items:center;padding:4px 0 2px}
+  .dpad{
+    position:relative;width:min(248px,72vw);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.1),rgba(255,255,255,.03) 65%);
+    border:1px solid var(--card-border);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 36px rgba(0,0,0,.4);
+    display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;
+  }
+  .dpad button{
+    border:none;background:transparent;cursor:pointer;color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+    transition:color .15s,transform .1s;
+  }
+  .dpad button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .dpad button:active{color:#fff;transform:scale(.88)}
+  .dpad .up{align-items:flex-start;padding-top:16px}
+  .dpad .down{align-items:flex-end;padding-bottom:16px}
+  .dpad .left{justify-content:flex-start;padding-left:16px}
+  .dpad .right{justify-content:flex-end;padding-right:16px}
+  .dpad .ok{
+    margin:auto;width:84px;height:84px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    color:#fff;font-size:.95rem;font-weight:800;letter-spacing:1px;
+    box-shadow:0 10px 26px rgba(124,58,237,.5),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .dpad .ok:active{transform:scale(.93);color:#fff}
+  .dpad-hint{font-size:.7rem;color:#5c5c74;margin-top:10px}
 
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e1b4b;
-      border: 1px solid #4c1d95;
-      color: #c4b5fd;
-      padding: 8px 20px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-      z-index: 999;
-    }
-    #toast.show { opacity: 1; }
+  /* ── Rockers (volume / channel) ── */
+  .rockers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rocker{
+    background:rgba(0,0,0,.28);border:1px solid var(--card-border);
+    border-radius:20px;padding:8px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .rocker .lbl{text-align:center;font-size:.64rem;font-weight:700;letter-spacing:1.6px;color:var(--muted);padding:2px 0}
+  .rocker button{
+    border:none;cursor:pointer;border-radius:14px;
+    background:var(--btn);color:var(--text);
+    padding:13px 4px;font-size:.85rem;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:background .15s,transform .1s;
+  }
+  .rocker button svg{width:19px;height:19px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rocker button:hover{background:var(--btn-hover)}
+  .rocker button:active{background:var(--btn-active);transform:scale(.95)}
+  .rocker .mid{background:transparent;color:var(--muted);font-size:.74rem;padding:9px 4px}
+  .rocker .mid svg{stroke:var(--muted);width:17px;height:17px}
+  .rocker .mid.muted{color:#fca5a5}
+  .rocker .mid.muted svg{stroke:#fca5a5}
 
-    /* Inputs panel */
-    #inputs-list {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
-    }
-    .input-chip {
-      background: #0f3460;
-      border: 1px solid #446;
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .input-chip:hover { background: #1a4a8a; }
-  </style>
+  /* volume slider */
+  .vol-slider-row{display:flex;align-items:center;gap:12px;margin-top:14px;padding:0 2px}
+  .vol-slider-row svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #vol-value{font-size:.8rem;font-weight:700;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{
+    flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;outline:none;
+    background:linear-gradient(90deg,var(--accent1),var(--accent2)) 0/var(--fill,0%) 100% no-repeat,rgba(255,255,255,.12);
+    cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:none;box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:pointer;
+  }
+
+  /* ── Media ── */
+  .media-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .media-row .rbtn{min-height:54px}
+  .media-row .play{background:linear-gradient(135deg,rgba(124,58,237,.5),rgba(6,182,212,.5));border-color:rgba(124,58,237,.55)}
+
+  /* ── Apps ── */
+  .apps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .app-btn{
+    border:1px solid var(--card-border);cursor:pointer;
+    border-radius:18px;padding:14px 4px 11px;
+    display:flex;flex-direction:column;align-items:center;gap:7px;
+    color:var(--text);font-size:.7rem;font-weight:600;
+    transition:transform .12s,filter .15s;
+  }
+  .app-btn:hover{filter:brightness(1.15)}
+  .app-btn:active{transform:scale(.93)}
+  .app-btn .mark{
+    width:38px;height:38px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;font-weight:800;color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.35);
+  }
+  .apps-loading{grid-column:1/-1;text-align:center;color:var(--muted);font-size:.82rem;padding:10px 0}
+
+  /* ── Inputs + colour ── */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--card-border);background:var(--btn);color:var(--text);
+    border-radius:99px;padding:9px 15px;font-size:.82rem;font-weight:600;cursor:pointer;
+    transition:background .15s,transform .12s;
+  }
+  .chip:active{transform:scale(.94);background:var(--btn-active)}
+  .colour-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .colour-btn{
+    border:1px solid var(--card-border);background:var(--btn);cursor:pointer;
+    border-radius:14px;padding:11px 4px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    color:var(--muted);font-size:.74rem;font-weight:600;
+    transition:background .15s,transform .1s;
+  }
+  .colour-btn .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px currentColor}
+  .colour-btn:active{transform:scale(.93);background:var(--btn-active)}
+
+  footer{text-align:center;font-size:.7rem;color:#4c4c62;padding:6px 0 2px;line-height:1.6}
+  footer kbd{
+    background:rgba(255,255,255,.08);border:1px solid var(--card-border);
+    border-radius:5px;padding:1px 5px;font-family:inherit;font-size:.66rem;
+  }
+  @media (hover:none){footer .keys{display:none}}
+
+  /* ── Toast ── */
+  #toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translate(-50%,16px);
+    background:rgba(24,24,40,.92);border:1px solid var(--card-border);
+    color:var(--text);padding:12px 20px;border-radius:99px;
+    font-size:.85rem;font-weight:600;white-space:nowrap;max-width:92vw;
+    overflow:hidden;text-overflow:ellipsis;
+    opacity:0;pointer-events:none;z-index:99;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 14px 34px rgba(0,0,0,.5);
+    transition:opacity .25s,transform .25s;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:560px){
+    body{padding-top:34px}
+    .card{padding:20px}
+  }
+</style>
 </head>
 <body>
-  <h1>📺 LG TV Remote</h1>
+<div class="wrap">
 
-  <!-- CONNECTION PANEL -->
-  <div id="connect-panel">
-    <h2>
-      Connect to TV
-      <span id="status-badge" class="badge-disconnected">Disconnected</span>
-    </h2>
-    <div class="connect-row">
-      <input id="tv-ip" type="text" placeholder="TV IP (e.g. 192.168.1.10)" />
-      <button onclick="connectTV()">Connect</button>
-      <button onclick="discoverTVs()" style="background:#0f3460;">Scan</button>
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/></svg>
     </div>
-    <div id="discover-list"></div>
-  </div>
-
-  <!-- REMOTE CONTROL (shown after connect) -->
-  <div id="remote">
-
-    <!-- POWER + BASIC -->
-    <div class="section">
-      <div class="section-title">Power & System</div>
-      <div class="row">
-        <button class="btn-wide" onclick="cmd('/api/power/off')" style="background:#7f1d1d;">⏻ Power Off</button>
-        <button class="btn-wide" onclick="cmd('/api/button/home')">🏠 Home</button>
-        <button class="btn-wide" onclick="cmd('/api/button/back')">← Back</button>
-      </div>
-      <div class="row">
-        <button class="btn-wide" onclick="cmd('/api/button/menu')">☰ Menu</button>
-        <button class="btn-wide" onclick="cmd('/api/button/info')">ℹ Info</button>
-        <button class="btn-wide" onclick="cmd('/api/button/exit')">✕ Exit</button>
-      </div>
+    <div>
+      <h1>LG TV Remote</h1>
+      <div class="sub">webOS Wi-Fi control</div>
     </div>
+    <span class="status-pill" id="status-pill"><span class="status-dot"></span><span id="status-text">Disconnected</span></span>
+  </header>
+
+  <!-- CONNECT -->
+  <section class="card" id="connect-card">
+    <div id="connect-form">
+      <div class="card-title">Connect to your TV</div>
+      <div class="connect-row">
+        <input id="tv-ip" type="text" inputmode="decimal" autocomplete="off" placeholder="TV IP · e.g. 192.168.1.10" aria-label="TV IP address">
+        <button class="btn-primary" id="connect-btn" onclick="connectTV()">Connect</button>
+        <button class="btn-ghost" onclick="discoverTVs()" aria-label="Scan network for TVs">Scan</button>
+      </div>
+      <div id="discover-list"></div>
+      <p class="hint">Same Wi-Fi te thakte hobe. Prothombar connect korle TV screen-e pairing prompt asbe — <b>Allow</b> chaplei hobe, erpor ar lagbe na.</p>
+    </div>
+    <div id="connected-bar">
+      <div class="tv-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/></svg>
+      </div>
+      <div class="who"><b id="connected-ip">TV</b><span>Connected · ready to control</span></div>
+      <button class="btn-disconnect" onclick="disconnect()">Disconnect</button>
+    </div>
+  </section>
+
+  <main id="remote" aria-label="Remote control">
+
+    <!-- POWER + SYSTEM -->
+    <section class="card">
+      <div class="top-row">
+        <button class="rbtn power" onclick="cmd('/api/power/off')" aria-label="Power off">
+          <svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>Power
+        </button>
+        <button class="rbtn" onclick="cmd('/api/button/home')" aria-label="Home">
+          <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22v-8h6v8"/></svg>Home
+        </button>
+        <button class="rbtn" onclick="cmd('/api/button/back')" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Back
+        </button>
+        <button class="rbtn" onclick="cmd('/api/button/menu')" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu
+        </button>
+        <button class="rbtn" onclick="cmd('/api/button/exit')" aria-label="Exit">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Exit
+        </button>
+      </div>
+    </section>
+
+    <!-- D-PAD -->
+    <section class="card">
+      <div class="dpad-wrap">
+        <div class="dpad" role="group" aria-label="Navigation pad">
+          <span></span>
+          <button class="up" data-hold="/api/button/up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>
+          <span></span>
+          <button class="left" data-hold="/api/button/left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button class="ok" onclick="cmd('/api/button/ok')" aria-label="OK">OK</button>
+          <button class="right" data-hold="/api/button/right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          <span></span>
+          <button class="down" data-hold="/api/button/down" aria-label="Down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <span></span>
+        </div>
+        <div class="dpad-hint">Tip: button dhore rakhle repeat hobe</div>
+      </div>
+    </section>
 
     <!-- VOLUME + CHANNEL -->
-    <div class="section">
-      <div class="section-title">Volume & Channel</div>
-      <div class="vc-grid">
-        <div class="vc-col">
-          <span>VOLUME</span>
-          <button onclick="cmd('/api/volume/up')">🔊 Vol +</button>
-          <button onclick="cmd('/api/volume/mute')" style="background:#374151;">🔇 Mute</button>
-          <button onclick="cmd('/api/volume/down')">🔉 Vol -</button>
+    <section class="card">
+      <div class="rockers">
+        <div class="rocker">
+          <div class="lbl">VOLUME</div>
+          <button data-hold="/api/volume/up" aria-label="Volume up">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>+
+          </button>
+          <button class="mid" id="mute-btn" onclick="toggleMute()" aria-label="Mute">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span id="mute-label">Mute</span>
+          </button>
+          <button data-hold="/api/volume/down" aria-label="Volume down">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/></svg>−
+          </button>
         </div>
-        <div class="vc-col">
-          <span>CHANNEL</span>
-          <button onclick="cmd('/api/channel/up')">▲ Ch +</button>
-          <button onclick="loadInputs()" style="background:#374151;">📡 Input</button>
-          <button onclick="cmd('/api/channel/down')">▼ Ch -</button>
+        <div class="rocker">
+          <div class="lbl">CHANNEL</div>
+          <button data-hold="/api/channel/up" aria-label="Channel up">CH +</button>
+          <button class="mid" onclick="loadInputs()" aria-label="Show inputs">
+            <svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1" fill="currentColor"/></svg>Input
+          </button>
+          <button data-hold="/api/channel/down" aria-label="Channel down">CH −</button>
         </div>
       </div>
-      <div id="inputs-list"></div>
-    </div>
+      <div class="vol-slider-row">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/></svg>
+        <input type="range" id="vol-slider" min="0" max="100" value="0" aria-label="Set volume">
+        <span id="vol-value">–</span>
+      </div>
+      <div class="chips" id="inputs-list" style="margin-top:14px"></div>
+    </section>
 
-    <!-- D-PAD NAVIGATION -->
-    <div class="section">
-      <div class="section-title">Navigation</div>
-      <div class="dpad">
-        <div></div>
-        <button onclick="cmd('/api/button/up')">▲</button>
-        <div></div>
-        <button onclick="cmd('/api/button/left')">◀</button>
-        <button class="dpad-center" onclick="cmd('/api/button/ok')">OK</button>
-        <button onclick="cmd('/api/button/right')">▶</button>
-        <div></div>
-        <button onclick="cmd('/api/button/down')">▼</button>
-        <div></div>
+    <!-- MEDIA -->
+    <section class="card">
+      <div class="card-title">Media</div>
+      <div class="media-row">
+        <button class="rbtn" onclick="cmd('/api/button/rewind')" aria-label="Rewind">
+          <svg viewBox="0 0 24 24"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+        </button>
+        <button class="rbtn play" onclick="cmd('/api/media/play')" aria-label="Play">
+          <svg viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z"/></svg>
+        </button>
+        <button class="rbtn" onclick="cmd('/api/media/pause')" aria-label="Pause">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button class="rbtn" onclick="cmd('/api/media/stop')" aria-label="Stop">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <button class="rbtn" onclick="cmd('/api/button/forward')" aria-label="Fast forward">
+          <svg viewBox="0 0 24 24"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+        </button>
       </div>
-    </div>
-
-    <!-- MEDIA CONTROLS -->
-    <div class="section">
-      <div class="section-title">Media Playback</div>
-      <div class="row">
-        <button class="btn-wide" onclick="cmd('/api/button/rewind')">⏪</button>
-        <button class="btn-wide" onclick="cmd('/api/media/play')">▶ Play</button>
-        <button class="btn-wide" onclick="cmd('/api/media/pause')">⏸ Pause</button>
-        <button class="btn-wide" onclick="cmd('/api/button/forward')">⏩</button>
-      </div>
-      <div class="row">
-        <button class="btn-wide" onclick="cmd('/api/media/stop')">⏹ Stop</button>
-      </div>
-    </div>
-
-    <!-- COLOUR BUTTONS -->
-    <div class="section">
-      <div class="section-title">Colour Buttons</div>
-      <div class="row">
-        <button class="btn-wide" onclick="cmd('/api/button/red')"    style="background:#dc2626;">● Red</button>
-        <button class="btn-wide" onclick="cmd('/api/button/green')"  style="background:#16a34a;">● Green</button>
-        <button class="btn-wide" onclick="cmd('/api/button/yellow')" style="background:#ca8a04;">● Yellow</button>
-        <button class="btn-wide" onclick="cmd('/api/button/blue')"   style="background:#1d4ed8;">● Blue</button>
-      </div>
-    </div>
+    </section>
 
     <!-- APPS -->
-    <div class="section">
-      <div class="section-title">Apps</div>
-      <div class="apps-grid" id="apps-grid">Loading...</div>
-    </div>
+    <section class="card">
+      <div class="card-title">Apps</div>
+      <div class="apps-grid" id="apps-grid"><div class="apps-loading">Connect korlei apps asbe…</div></div>
+    </section>
 
-    <!-- DISCONNECT -->
-    <div style="text-align:center; margin-top: 8px;">
-      <button onclick="disconnect()" style="background:#374151; font-size:0.8rem; padding:6px 16px;">
-        Disconnect
-      </button>
-    </div>
-  </div>
+    <!-- COLOUR BUTTONS -->
+    <section class="card">
+      <div class="colour-row">
+        <button class="colour-btn" style="color:#ef4444" onclick="cmd('/api/button/red')"><span class="dot" style="background:#ef4444"></span>Red</button>
+        <button class="colour-btn" style="color:#22c55e" onclick="cmd('/api/button/green')"><span class="dot" style="background:#22c55e"></span>Green</button>
+        <button class="colour-btn" style="color:#eab308" onclick="cmd('/api/button/yellow')"><span class="dot" style="background:#eab308"></span>Yellow</button>
+        <button class="colour-btn" style="color:#3b82f6" onclick="cmd('/api/button/blue')"><span class="dot" style="background:#3b82f6"></span>Blue</button>
+      </div>
+    </section>
 
-  <div id="toast"></div>
+  </main>
+
+  <footer>
+    <span class="keys">Keyboard: <kbd>↑↓←→</kbd> navigate · <kbd>Enter</kbd> OK · <kbd>⌫</kbd> back · <kbd>+</kbd>/<kbd>−</kbd> volume · <kbd>M</kbd> mute<br></span>
+    LG TV Remote · same Wi-Fi network-e kaj kore
+  </footer>
+</div>
+
+<div id="toast" role="status"></div>
 
 <script>
-  // ── WebSocket for real-time status ──
-  const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
-  const ws = new WebSocket(`${wsProto}://${location.host}`);
+  const $ = (id) => document.getElementById(id);
+  let connected = false;
+  let silentConnect = false;
 
-  ws.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    if (data.type === 'status')    handleStatus(data);
-    if (data.type === 'discovery') handleDiscovery(data.device);
-    if (data.type === 'discovery_start') {
-      document.getElementById('discover-list').innerHTML = '<span style="font-size:0.8rem;color:#888">Scanning...</span>';
-    }
-  };
-
-  function handleStatus({ status, ip, message }) {
-    const badge = document.getElementById('status-badge');
-    const remote = document.getElementById('remote');
-    badge.className = 'badge-' + status;
-    if (status === 'connected') {
-      badge.textContent = `Connected (${ip})`;
-      remote.classList.add('visible');
-      loadApps();
-      toast('✅ Connected to TV!');
-    } else if (status === 'connecting') {
-      badge.textContent = 'Connecting...';
-    } else if (status === 'disconnected') {
-      badge.textContent = 'Disconnected';
-      remote.classList.remove('visible');
-    } else if (status === 'error') {
-      badge.textContent = 'Error';
-      toast('❌ ' + (message || 'Connection failed'));
-    }
-  }
-
-  function handleDiscovery(device) {
-    const list = document.getElementById('discover-list');
-    // Remove "scanning..." text
-    if (list.querySelector('span')) list.innerHTML = '';
-    const chip = document.createElement('div');
-    chip.className = 'device-chip';
-    chip.textContent = device.ip;
-    chip.title = device.server;
-    chip.onclick = () => {
-      document.getElementById('tv-ip').value = device.ip;
-      connectTV();
-    };
-    list.appendChild(chip);
-  }
-
-  // ── API helpers ──
-  async function cmd(endpoint, method = 'POST', body = null) {
-    try {
-      const opts = { method, headers: { 'Content-Type': 'application/json' } };
-      if (body) opts.body = JSON.stringify(body);
-      const res = await fetch(endpoint, opts);
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        toast('⚠ ' + (data.error || 'Command failed'));
-      }
-      return data;
-    } catch (e) {
-      toast('❌ Network error');
-    }
-  }
-
-  async function connectTV() {
-    const ip = document.getElementById('tv-ip').value.trim();
-    if (!ip) { toast('Enter TV IP address'); return; }
-    toast('Connecting... Accept pairing on TV if prompted');
-    await cmd('/api/connect', 'POST', { ip });
-  }
-
-  async function discoverTVs() {
-    toast('🔍 Scanning network...');
-    await cmd('/api/discover', 'GET');
-  }
-
-  async function disconnect() {
-    await cmd('/api/disconnect', 'POST');
-  }
-
-  async function loadApps() {
-    const grid = document.getElementById('apps-grid');
-    const res = await cmd('/api/apps/common', 'GET');
-    if (!res || !res.length) { grid.textContent = 'N/A'; return; }
-    grid.innerHTML = res.map(app => `
-      <button class="app-btn" onclick="launchApp('${app.id}')">
-        <span class="icon">${app.icon}</span>
-        ${app.name}
-      </button>
-    `).join('');
-  }
-
-  async function launchApp(appId) {
-    toast('Launching...');
-    await cmd('/api/app/launch', 'POST', { appId });
-  }
-
-  async function loadInputs() {
-    const list = document.getElementById('inputs-list');
-    list.innerHTML = '<span style="font-size:0.8rem;color:#888">Loading...</span>';
-    const res = await cmd('/api/inputs', 'GET');
-    if (!res || !res.devices) { list.innerHTML = ''; return; }
-    list.innerHTML = res.devices.map(d => `
-      <div class="input-chip" onclick="switchInput('${d.id}')">
-        ${d.label || d.id}
-      </div>
-    `).join('');
-  }
-
-  async function switchInput(inputId) {
-    toast('Switching input...');
-    await cmd('/api/input/switch', 'POST', { inputId });
-  }
-
-  // ── Toast ──
+  /* ── Toast ── */
   let toastTimer;
-  function toast(msg) {
-    const el = document.getElementById('toast');
+  function toast(msg){
+    const el = $('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
+  function buzz(ms){ if (navigator.vibrate) navigator.vibrate(ms || 12); }
 
-  // ── Check initial status ──
-  fetch('/api/status').then(r => r.json()).then(data => {
-    if (data.connected) {
-      handleStatus({ status: 'connected', ip: data.ip });
+  /* ── API helper ── */
+  async function cmd(endpoint, method, body){
+    try{
+      const opts = { method: method || 'POST', headers:{'Content-Type':'application/json'} };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(endpoint, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) toast('⚠ ' + (data.error || 'Command failed'));
+      return data;
+    }catch(e){
+      toast('❌ Server-e connect kora jacche na');
+      return null;
     }
+  }
+
+  /* ── Status / WebSocket (auto-reconnect) ── */
+  function handleStatus({status, ip, message}){
+    const pill = $('status-pill');
+    pill.className = 'status-pill ' + (status === 'disconnected' ? '' : status);
+    if (status === 'connected'){
+      connected = true;
+      document.body.classList.add('is-connected');
+      $('status-text').textContent = 'Connected';
+      $('connected-ip').textContent = 'LG TV · ' + (ip || '');
+      if (ip) localStorage.setItem('lg-tv-ip', ip);
+      $('connect-btn').disabled = false;
+      loadApps();
+      syncVolume();
+      if (!silentConnect) toast('✅ TV connected!');
+      silentConnect = false;
+    } else if (status === 'connecting'){
+      $('status-text').textContent = 'Connecting…';
+    } else if (status === 'disconnected'){
+      connected = false;
+      document.body.classList.remove('is-connected');
+      $('status-text').textContent = 'Disconnected';
+      $('connect-btn').disabled = false;
+    } else if (status === 'error'){
+      connected = false;
+      document.body.classList.remove('is-connected');
+      $('status-text').textContent = 'Error';
+      $('connect-btn').disabled = false;
+      if (!silentConnect) toast('❌ ' + (message || 'Connection failed — TV on ache kina dekho'));
+      silentConnect = false;
+    }
+  }
+
+  let wsRetry = 1000;
+  function connectWs(){
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(proto + '://' + location.host);
+    ws.onopen = () => { wsRetry = 1000; };
+    ws.onmessage = (event) => {
+      let data;
+      try{ data = JSON.parse(event.data); }catch(e){ return; }
+      if (data.type === 'status') handleStatus(data);
+      if (data.type === 'discovery') handleDiscovery(data.device);
+      if (data.type === 'discovery_start'){
+        $('discover-list').innerHTML = '<span class="scan-note"><span class="spinner"></span>Network scan hocche…</span>';
+      }
+    };
+    ws.onclose = () => { setTimeout(connectWs, wsRetry); wsRetry = Math.min(wsRetry * 2, 10000); };
+    ws.onerror = () => { try{ ws.close(); }catch(e){} };
+  }
+  connectWs();
+
+  /* ── Connect / scan / disconnect ── */
+  async function connectTV(){
+    const ip = $('tv-ip').value.trim();
+    if (!ip){ toast('Age TV-r IP address dao'); $('tv-ip').focus(); return; }
+    localStorage.setItem('lg-tv-ip', ip);
+    $('connect-btn').disabled = true;
+    handleStatus({status:'connecting'});
+    toast('Connecting… TV-te prompt asle Allow chap dao');
+    await cmd('/api/connect', 'POST', {ip});
+    $('connect-btn').disabled = false;
+  }
+  $('tv-ip').addEventListener('keydown', (e) => { if (e.key === 'Enter') connectTV(); });
+
+  async function discoverTVs(){
+    buzz();
+    $('discover-list').innerHTML = '<span class="scan-note"><span class="spinner"></span>Network scan hocche…</span>';
+    const res = await cmd('/api/discover', 'GET');
+    if (res && res.devices && res.devices.length === 0){
+      $('discover-list').innerHTML = '<span class="scan-note">Kono device pawa jay ni — TV on ache kina, same Wi-Fi kina dekho.</span>';
+    }
+  }
+  function handleDiscovery(device){
+    const list = $('discover-list');
+    const note = list.querySelector('.scan-note');
+    if (note) list.innerHTML = '';
+    if (list.querySelector('[data-ip="' + device.ip + '"]')) return;
+    const chip = document.createElement('button');
+    chip.className = 'device-chip';
+    chip.dataset.ip = device.ip;
+    chip.textContent = '📺 ' + device.ip;
+    chip.title = device.server || '';
+    chip.onclick = () => { $('tv-ip').value = device.ip; connectTV(); };
+    list.appendChild(chip);
+  }
+
+  async function disconnect(){
+    buzz();
+    await cmd('/api/disconnect', 'POST');
+    handleStatus({status:'disconnected'});
+    toast('Disconnected');
+  }
+
+  /* ── Volume ── */
+  const slider = $('vol-slider');
+  function paintSlider(v){
+    slider.value = v;
+    slider.style.setProperty('--fill', v + '%');
+    $('vol-value').textContent = v;
+  }
+  async function syncVolume(){
+    const s = await cmd('/api/volume', 'GET');
+    if (s && typeof s.volume === 'number'){
+      paintSlider(s.volume);
+      setMuteUI(!!s.mute);
+    }
+  }
+  let volTimer;
+  slider.addEventListener('input', () => {
+    paintSlider(slider.value);
+    clearTimeout(volTimer);
+    volTimer = setTimeout(() => cmd('/api/volume/set', 'POST', {volume: parseInt(slider.value, 10)}), 180);
   });
+  function setMuteUI(muted){
+    $('mute-btn').classList.toggle('muted', muted);
+    $('mute-label').textContent = muted ? 'Unmute' : 'Mute';
+  }
+  async function toggleMute(){
+    buzz();
+    const res = await cmd('/api/volume/mute', 'POST');
+    if (res && typeof res.muted === 'boolean') setMuteUI(res.muted);
+  }
+
+  /* ── Apps ── */
+  const APP_STYLE = {
+    'netflix':                    {mark:'N',  bg:'linear-gradient(135deg,#e50914,#7f1d1d)'},
+    'youtube.leanback.v4':        {mark:'▶',  bg:'linear-gradient(135deg,#ff3d3d,#b91c1c)'},
+    'amazon':                     {mark:'a',  bg:'linear-gradient(135deg,#00a8e1,#075985)'},
+    'com.disney.disneyplus-prod': {mark:'D+', bg:'linear-gradient(135deg,#1e3a8a,#0ea5e9)'},
+    'com.apple.appletv':          {mark:'',   bg:'linear-gradient(135deg,#3f3f46,#09090b)'},
+    'hotstar':                    {mark:'★',  bg:'linear-gradient(135deg,#7c3aed,#312e81)'},
+    'com.spotify.spotify':        {mark:'♫',  bg:'linear-gradient(135deg,#1db954,#14532d)'},
+    'com.webos.app.browser':      {mark:'◎',  bg:'linear-gradient(135deg,#06b6d4,#155e75)'}
+  };
+  async function loadApps(){
+    const grid = $('apps-grid');
+    const res = await cmd('/api/apps/common', 'GET');
+    if (!res || !res.length){ grid.innerHTML = '<div class="apps-loading">Apps load hoy ni</div>'; return; }
+    grid.innerHTML = '';
+    res.forEach(app => {
+      const st = APP_STYLE[app.id] || {mark:(app.name || '?')[0], bg:'linear-gradient(135deg,#52525b,#27272a)'};
+      const btn = document.createElement('button');
+      btn.className = 'app-btn';
+      btn.style.background = 'rgba(255,255,255,.04)';
+      btn.innerHTML = '<span class="mark" style="background:' + st.bg + '">' + (st.mark || app.icon || '') + '</span>' + app.name;
+      btn.onclick = () => { buzz(); toast(app.name + ' khulche…'); cmd('/api/app/launch', 'POST', {appId: app.id}); };
+      grid.appendChild(btn);
+    });
+  }
+
+  /* ── Inputs ── */
+  async function loadInputs(){
+    buzz();
+    const list = $('inputs-list');
+    list.innerHTML = '<span class="scan-note"><span class="spinner"></span>Inputs load hocche…</span>';
+    const res = await cmd('/api/inputs', 'GET');
+    if (!res || !res.devices || !res.devices.length){
+      list.innerHTML = '<span class="scan-note">Kono input pawa jay ni</span>';
+      return;
+    }
+    list.innerHTML = '';
+    res.devices.forEach(d => {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = d.label || d.id;
+      chip.onclick = () => { buzz(); toast((d.label || d.id) + '-e switch hocche…'); cmd('/api/input/switch', 'POST', {inputId: d.id}); };
+      list.appendChild(chip);
+    });
+  }
+
+  /* ── Press-and-hold repeat (D-pad, volume, channel) ── */
+  document.querySelectorAll('[data-hold]').forEach(btn => {
+    const endpoint = btn.dataset.hold;
+    let delayTimer = null, repeatTimer = null, fired = false;
+    const fire = () => { fired = true; buzz(8); cmd(endpoint); if (endpoint.indexOf('/api/volume/') === 0) setTimeout(syncVolume, 250); };
+    const start = (e) => {
+      e.preventDefault();
+      fired = false;
+      fire();
+      delayTimer = setTimeout(() => { repeatTimer = setInterval(fire, 170); }, 420);
+    };
+    const stop = () => { clearTimeout(delayTimer); clearInterval(repeatTimer); };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  /* tap feedback on plain buttons */
+  document.querySelectorAll('.rbtn, .colour-btn').forEach(btn => {
+    btn.addEventListener('pointerdown', () => buzz(10));
+  });
+
+  /* ── Keyboard control (desktop) ── */
+  const KEYMAP = {
+    ArrowUp:'/api/button/up', ArrowDown:'/api/button/down',
+    ArrowLeft:'/api/button/left', ArrowRight:'/api/button/right',
+    Enter:'/api/button/ok', Backspace:'/api/button/back', Escape:'/api/button/exit'
+  };
+  document.addEventListener('keydown', (e) => {
+    if (!connected) return;
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key;
+    if (KEYMAP[k]){ e.preventDefault(); cmd(KEYMAP[k]); }
+    else if (k === '+' || k === '='){ cmd('/api/volume/up'); setTimeout(syncVolume, 250); }
+    else if (k === '-'){ cmd('/api/volume/down'); setTimeout(syncVolume, 250); }
+    else if (k.toLowerCase() === 'm'){ toggleMute(); }
+    else if (k.toLowerCase() === 'h'){ cmd('/api/button/home'); }
+  });
+
+  /* ── Init: restore last IP, check status, silent auto-connect ── */
+  (async function init(){
+    const saved = localStorage.getItem('lg-tv-ip');
+    if (saved) $('tv-ip').value = saved;
+    try{
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      if (data.connected){
+        handleStatus({status:'connected', ip:data.ip});
+      } else if (saved){
+        silentConnect = true;
+        cmd('/api/connect', 'POST', {ip: saved});
+      }
+    }catch(e){ /* server not reachable yet; WS will update us */ }
+  })();
 </script>
 </body>
 </html>
